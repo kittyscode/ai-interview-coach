@@ -1,0 +1,13 @@
+# Docker notes
+
+## Key words
+- Image: "A packaged copy of an app or database, like a recipe, that docker can start"
+- Container: "a running copy made from an image"
+- Volume: "a storage box that keeps data after the container stops"
+- Port mapping: "connects a port on my laptop to apport inside the container"
+
+## What happened when I ran hello-world
+
+## Commands I ran
+- docker --version
+- docker run hello-world
