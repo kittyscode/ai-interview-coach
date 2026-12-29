@@ -36,6 +36,9 @@ jobs:
           java-version: 21
           cache: maven
 
+      - name: Enable pgvector
+        run: PGPASSWORD=testpass psql -h localhost -U postgres -d interview_coach -c "CREATE EXTENSION IF NOT EXISTS vector;"
+
       - name: Build backend
         working-directory: backend
         run: mvn -B verify
