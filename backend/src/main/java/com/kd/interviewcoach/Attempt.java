@@ -1,6 +1,10 @@
 package com.kd.interviewcoach;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.Array;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 import java.time.LocalDateTime;
 
 @Entity
@@ -21,7 +25,12 @@ public class Attempt {
     @Column(columnDefinition = "TEXT")
     private String feedback;
 
+
     private LocalDateTime createdAt = LocalDateTime.now();
+
+    @JdbcTypeCode(SqlTypes.VECTOR)
+    @Array(length=768)
+    private float[] embedding;
 
     public Attempt() {}
 
@@ -30,6 +39,14 @@ public class Attempt {
         this.answer = answer;
         this.score = score;
         this.feedback = feedback;
+    }
+
+    public float[] getEmbedding() {
+        return embedding;
+    }
+
+    public void setEmbedding(float[] embedding) {
+        this.embedding = embedding;
     }
 
     public Long getId() { return id; }
