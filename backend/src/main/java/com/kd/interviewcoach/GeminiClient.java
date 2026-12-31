@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.HashMap;
@@ -21,6 +22,8 @@ public class GeminiClient {
     public String ask(String prompt, boolean json) {
         return ask(prompt, json, 0.7);
     }
+
+
 
     public String ask(String prompt, boolean json, double temperature) {
         Map<String, Object> body = new HashMap<>();
@@ -44,5 +47,26 @@ public class GeminiClient {
         return mapper.readTree(raw)
                 .at("/candidates/0/content/parts/0/text")
                 .asString();
+    }
+
+    public float[] embed(String text){
+        Map<String,Object> body=new HashMap<>();
+        body.put("content",Map.of("parts",List.of(Map.of("text",text))));
+        body.put("outputDimensionality",768);
+
+        String raw=client.post()
+                .uri("https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent")
+                .header("x-goog-api-key",apiKey)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body)
+                .retrieve()
+                .body(String.class);
+        JsonNode values=mapper.readTree(raw).at("/embedding/values");
+        float[] result=new float[values.size()];
+        for(int i=0;i<values.size();i++){
+            result[i]=(float)values.get(i).asDouble();
+        }
+
+        return result;
     }
 }
