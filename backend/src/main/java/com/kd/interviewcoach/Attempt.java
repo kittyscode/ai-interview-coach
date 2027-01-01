@@ -1,5 +1,6 @@
 package com.kd.interviewcoach;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import org.hibernate.annotations.Array;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -28,6 +29,7 @@ public class Attempt {
 
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    @JsonIgnore
     @JdbcTypeCode(SqlTypes.VECTOR)
     @Array(length=768)
     private float[] embedding;
