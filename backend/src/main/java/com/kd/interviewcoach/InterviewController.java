@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.ObjectMapper;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
@@ -37,6 +38,8 @@ public class InterviewController {
                 .map(Attempt::getQuestion)
                 .collect(Collectors.joining("\n- ", "- ", ""));
 
+
+
         String prompt = """
             Ask ONE fresher-level Java interview question about %s.
             Pick a random sub-topic within it. Do NOT repeat or closely
@@ -50,7 +53,21 @@ public class InterviewController {
 
     @PostMapping(value = "/evaluate",
             produces = MediaType.APPLICATION_JSON_VALUE)
+
     public String evaluate(@RequestBody EvalRequest req) {
+
+
+        float[] embedding=null;
+        String past="";
+        try{
+            embedding =gemini.embed(req.question() +"\n" +req.answer());
+            past=repo.findSimilar(Arrays.toString(embedding),3).stream()
+                    .map(a ->"Q: "+a.getQuestion()+"\nA"+a.getAnswer())
+                    .collect(Collectors.joining("\n\n"));
+                   }
+        catch(Exception e){
+            System.out.println("Retrival failed: "+e.getMessage());
+        }
         String prompt = """
             You are a strict but kind interviewer. Evaluate the answer.
             Reply ONLY in JSON with keys: score (0-10),
@@ -73,6 +90,7 @@ public class InterviewController {
         Attempt attempt = new Attempt(req.question(), req.answer(), score, feedback);
         try {
             attempt.setEmbedding(gemini.embed(req.question() + "\n" + req.answer()));
+
         } catch (Exception e) {
             System.out.println("Embedding failed: " + e.getMessage());
         }
