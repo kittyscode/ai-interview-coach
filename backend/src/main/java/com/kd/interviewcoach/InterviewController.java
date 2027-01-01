@@ -70,7 +70,13 @@ public class InterviewController {
                     "AI returned an invalid format. Please try again.");
         }
 
-        repo.save(new Attempt(req.question(), req.answer(), score, feedback));
+        Attempt attempt = new Attempt(req.question(), req.answer(), score, feedback);
+        try {
+            attempt.setEmbedding(gemini.embed(req.question() + "\n" + req.answer()));
+        } catch (Exception e) {
+            System.out.println("Embedding failed: " + e.getMessage());
+        }
+        repo.save(attempt);
         return feedback;
     }
     private String extractJson(String text) {
@@ -86,4 +92,6 @@ public class InterviewController {
     public List<Attempt> history() {
         return repo.findAllByOrderByCreatedAtDesc();
     }
+
+
 }
